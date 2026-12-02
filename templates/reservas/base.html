@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Luderia Dados & Tabuleiros{% endblock %}</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-alt: #263349;
+            --border: #334155;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --primary: #f59e0b;
+            --primary-hover: #d97706;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f97316;
+            --info: #38bdf8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding-bottom: 3rem;
+        }
+        header {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #1e293b 100%);
+            border-bottom: 2px solid var(--primary);
+            padding: 1.25rem 1.5rem;
+        }
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        .header-inner {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+        .brand h1 {
+            font-size: 1.5rem;
+            color: #fef3c7;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .brand p {
+            color: #cbd5e1;
+            font-size: 0.9rem;
+        }
+        .obs-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            padding: 0.5rem 0.9rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-decoration: none;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: opacity 0.15s ease, transform 0.1s ease;
+        }
+        .btn:hover { opacity: 0.92; }
+        .btn:active { transform: translateY(1px); }
+        .btn-primary { background: var(--primary); color: #0f172a; }
+        .btn-success { background: var(--success); color: #052e16; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-warning { background: var(--warning); color: #fff; }
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text);
+            border-color: var(--border);
+        }
+        .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.8rem; }
+
+        .messages { margin-top: 1.25rem; display: flex; flex-direction: column; gap: 0.6rem; }
+        .alert {
+            padding: 0.85rem 1rem;
+            border-radius: 0.5rem;
+            border-left: 4px solid var(--info);
+            background: var(--surface);
+            font-weight: 500;
+        }
+        .alert-success { border-left-color: var(--success); background: rgba(16, 185, 129, 0.14); color: #a7f3d0; }
+        .alert-error { border-left-color: var(--danger); background: rgba(239, 68, 68, 0.16); color: #fecaca; }
+        .alert-warning { border-left-color: var(--warning); background: rgba(249, 115, 22, 0.16); color: #fed7aa; }
+        .alert-info { border-left-color: var(--info); background: rgba(56, 189, 248, 0.14); color: #bae6fd; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1rem 1.25rem;
+        }
+        .stat-card span { font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+        .stat-card strong { display: block; font-size: 1.85rem; margin-top: 0.25rem; color: #fef3c7; }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+        @media (max-width: 960px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+        .card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+            color: #fde68a;
+        }
+        .form-group { margin-bottom: 0.85rem; }
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            margin-bottom: 0.3rem;
+            font-weight: 500;
+        }
+        .form-control, .form-select {
+            width: 100%;
+            padding: 0.55rem 0.75rem;
+            border-radius: 0.45rem;
+            border: 1px solid var(--border);
+            background: #0f172a;
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.7rem 0.6rem;
+            border-bottom: 1px solid var(--border);
+        }
+        th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+        tr:hover td { background: rgba(255, 255, 255, 0.02); }
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .badge-ATIVA { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+        .badge-CONCLUIDA { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+        .badge-CANCELADA { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+        .actions-cell { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 1rem;
+            align-items: end;
+        }
+        .sre-panel {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.1), rgba(239, 68, 68, 0.1));
+            border: 1px dashed var(--primary);
+            border-radius: 0.75rem;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-inner">
+            <div class="brand">
+                <h1>🎲 Luderia Dados & Tabuleiros</h1>
+                <p>Sistema de Reserva e Aluguel de Jogos de Tabuleiro com Observabilidade</p>
+            </div>
+            <nav class="obs-bar">
+                <a href="{% url 'dashboard_luderia' %}" class="btn btn-outline">Início</a>
+                <a href="/metrics" target="_blank" class="btn btn-outline">📊 /metrics</a>
+                <a id="link-prometheus" href="http://localhost:9090" target="_blank" class="btn btn-outline">🔥 Prometheus</a>
+                <a id="link-grafana" href="http://localhost:3000" target="_blank" class="btn btn-outline">📈 Grafana</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        (function () {
+            var host = window.location.hostname || "localhost";
+            var prom = document.getElementById("link-prometheus");
+            var graf = document.getElementById("link-grafana");
+            if (prom) prom.href = "http://" + host + ":9090";
+            if (graf) graf.href = "http://" + host + ":3000";
+        })();
+    </script>
+</body>
+</html>

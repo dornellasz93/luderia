@@ -1,0 +1,52 @@
+groups:
+  - name: luderia_regras_alerta
+    rules:
+      - alert: TaxaElevadaErrosLuderia
+        expr: increase(aplicacao_erros_total[2m]) >= 3
+        for: 0m
+        labels:
+          severity: critical
+          categoria: aplicacao
+        annotations:
+          summary: "Quantidade elevada de erros HTTP 500 na Luderia"
+          description: "Foram detectados {{ $value | printf \"%.0f\" }} erros internos na aplicacao nos ultimos 2 minutos."
+
+      - alert: LuderiaAplicacaoIndisponivel
+        expr: up{job="luderia-web"} == 0
+        for: 15s
+        labels:
+          severity: critical
+          categoria: disponibilidade
+        annotations:
+          summary: "Aplicacao Luderia indisponivel"
+          description: "O container Django da Luderia nao responde a coleta de metricas ha pelo menos 15 segundos."
+
+      - alert: LatenciaElevadaLuderia
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[2m])) by (le)) > 2.0
+        for: 10s
+        labels:
+          severity: warning
+          categoria: desempenho
+        annotations:
+          summary: "Tempo de resposta p95 acima de 2 segundos"
+          description: "A latencia p95 das requisicoes HTTP atingiu {{ $value | printf \"%.2f\" }}s nos ultimos 2 minutos."
+
+      - alert: ConflitosDeReservaFrequentes
+        expr: increase(reservas_conflitantes_total[5m]) >= 3
+        for: 0m
+        labels:
+          severity: warning
+          categoria: negocio
+        annotations:
+          summary: "Alta disputa por exemplares (conflitos de reserva)"
+          description: "Ocorreram {{ $value | printf \"%.0f\" }} tentativas de reserva conflitantes nos ultimos 5 minutos."
+
+      - alert: UsoElevadoCPUVM
+        expr: 100 - (avg(rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100) > 90
+        for: 1m
+        labels:
+          severity: warning
+          categoria: infraestrutura
+        annotations:
+          summary: "Utilizacao de CPU da VM acima de 90%"
+          description: "A CPU da maquina virtual encontra-se em {{ $value | printf \"%.1f\" }}% de uso."

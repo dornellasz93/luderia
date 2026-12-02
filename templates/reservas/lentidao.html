@@ -1,0 +1,24 @@
+{% extends "reservas/base.html" %}
+
+{% block title %}Operação Lenta Concluída | Luderia{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 680px; margin: 2.5rem auto; border-color: var(--warning);">
+    <h2 style="color: #fed7aa;">🐢 Cenário de Latência Concluído ({{ duracao_real }}s)</h2>
+    <p style="margin-bottom: 1rem; color: #f1f5f9;">
+        A conferência pesada de peças e cartas do acervo levou <strong>{{ duracao_real }} segundos</strong> antes de responder.
+    </p>
+    <div style="background: rgba(249, 115, 22, 0.12); padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.25rem; font-size: 0.9rem;">
+        <p><strong>Impacto de Observabilidade registrado:</strong></p>
+        <ul style="margin-left: 1.25rem; margin-top: 0.4rem; color: #cbd5e1;">
+            <li>Evento <code>EVENTO=OPERACAO_LENTA</code> gravado nos logs da aplicação;</li>
+            <li>Histograma <code>http_request_duration_seconds</code> atualizado no Prometheus;</li>
+            <li>Aumento visível no painel <strong>Tempo de Resposta da Aplicação (p95 / Média)</strong> no Grafana.</li>
+        </ul>
+    </div>
+    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="{% url 'simular_lentidao' %}" class="btn btn-warning">Executar Novamente (~3s)</a>
+        <a href="{% url 'dashboard_luderia' %}" class="btn btn-outline">← Voltar para a Luderia</a>
+    </div>
+</div>
+{% endblock %}

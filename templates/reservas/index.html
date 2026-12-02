@@ -1,0 +1,232 @@
+{% extends "reservas/base.html" %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <span>Jogos no Acervo</span>
+        <strong>{{ resumo.total_jogos }}</strong>
+    </div>
+    <div class="stat-card">
+        <span>Aluguéis Ativos</span>
+        <strong style="color: #6ee7b7;">{{ resumo.reservas_ativas }}</strong>
+    </div>
+    <div class="stat-card">
+        <span>Devolvidos / Concluídos</span>
+        <strong style="color: #7dd3fc;">{{ resumo.reservas_concluidas }}</strong>
+    </div>
+    <div class="stat-card">
+        <span>Reservas Canceladas</span>
+        <strong style="color: #fca5a5;">{{ resumo.reservas_canceladas }}</strong>
+    </div>
+</div>
+
+<section class="sre-panel">
+    <div>
+        <strong style="color: #fde68a;">🧪 Painel de Testes de Observabilidade (SRE)</strong>
+        <p style="font-size: 0.85rem; color: #cbd5e1;">
+            Utilize os gatilhos ao lado para demonstrar aumento de latência (~3s), falha HTTP 500, logs e disparo de alertas.
+        </p>
+    </div>
+    <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+        <a href="{% url 'simular_lentidao' %}" class="btn btn-warning">🐢 Simular Lentidão (~3s)</a>
+        <a href="{% url 'simular_erro' %}" class="btn btn-danger">💥 Provocar Erro 500</a>
+    </div>
+</section>
+
+<div class="main-grid">
+    <div>
+        <div class="card">
+            <h2>📅 Nova Reserva de Jogo</h2>
+            <form method="post" action="{% url 'criar_reserva' %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="{{ form_reserva.jogo.id_for_label }}">Jogo de Tabuleiro (Exemplar)</label>
+                    {{ form_reserva.jogo }}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form_reserva.responsavel.id_for_label }}">Responsável pelo Aluguel</label>
+                    {{ form_reserva.responsavel }}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form_reserva.mesa_ou_contato.id_for_label }}">Mesa ou Contato (Opcional)</label>
+                    {{ form_reserva.mesa_ou_contato }}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form_reserva.data.id_for_label }}">Data da Reserva</label>
+                    {{ form_reserva.data }}
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form_reserva.hora_inicio.id_for_label }}">Início</label>
+                        {{ form_reserva.hora_inicio }}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form_reserva.hora_fim.id_for_label }}">Término</label>
+                        {{ form_reserva.hora_fim }}
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.4rem;">
+                    Confirmar Reserva de Jogo
+                </button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>📦 Cadastrar Novo Jogo no Acervo</h2>
+            <form method="post" action="{% url 'cadastrar_jogo' %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="{{ form_jogo.nome.id_for_label }}">Nome do Jogo</label>
+                    {{ form_jogo.nome }}
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form_jogo.codigo_exemplar.id_for_label }}">Código Exemplar</label>
+                        {{ form_jogo.codigo_exemplar }}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form_jogo.categoria.id_for_label }}">Categoria</label>
+                        {{ form_jogo.categoria }}
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form_jogo.min_jogadores.id_for_label }}">Mín. Jogadores</label>
+                        {{ form_jogo.min_jogadores }}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form_jogo.max_jogadores.id_for_label }}">Máx. Jogadores</label>
+                        {{ form_jogo.max_jogadores }}
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="{{ form_jogo.valor_hora.id_for_label }}">Valor/Hora (R$)</label>
+                    {{ form_jogo.valor_hora }}
+                </div>
+                <button type="submit" class="btn btn-outline" style="width: 100%;">
+                    + Adicionar Jogo ao Acervo
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div>
+        <div class="card">
+            <h2>📋 Reservas Realizadas</h2>
+
+            <form method="get" class="filter-bar">
+                <div>
+                    <label style="font-size: 0.78rem; color: var(--muted); display: block;">Status</label>
+                    <select name="status" class="form-select" style="width: auto;">
+                        <option value="">Todos os status</option>
+                        <option value="ATIVA" {% if filtro_status == "ATIVA" %}selected{% endif %}>Ativas</option>
+                        <option value="CONCLUIDA" {% if filtro_status == "CONCLUIDA" %}selected{% endif %}>Concluídas</option>
+                        <option value="CANCELADA" {% if filtro_status == "CANCELADA" %}selected{% endif %}>Canceladas</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size: 0.78rem; color: var(--muted); display: block;">Data</label>
+                    <input type="date" name="data" value="{{ filtro_data }}" class="form-control" style="width: auto;">
+                </div>
+                <button type="submit" class="btn btn-outline">Filtrar</button>
+                {% if filtro_status or filtro_data %}
+                <a href="{% url 'dashboard_luderia' %}" class="btn btn-outline">Limpar</a>
+                {% endif %}
+            </form>
+
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Jogo (Recurso)</th>
+                            <th>Responsável</th>
+                            <th>Data & Horário</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in reservas %}
+                        <tr>
+                            <td>#{{ r.id }}</td>
+                            <td>
+                                <strong>{{ r.jogo.nome }}</strong><br>
+                                <small style="color: var(--muted);">{{ r.jogo.codigo_exemplar }}</small>
+                            </td>
+                            <td>
+                                {{ r.responsavel }}
+                                {% if r.mesa_ou_contato %}
+                                <br><small style="color: var(--muted);">{{ r.mesa_ou_contato }}</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ r.data|date:"d/m/Y" }}<br>
+                                <small style="color: #fde68a;">{{ r.hora_inicio|time:"H:i" }} às {{ r.hora_fim|time:"H:i" }}</small>
+                            </td>
+                            <td>
+                                <span class="badge badge-{{ r.status }}">{{ r.get_status_display }}</span>
+                            </td>
+                            <td>
+                                {% if r.status == "ATIVA" %}
+                                <div class="actions-cell">
+                                    <form method="post" action="{% url 'concluir_reserva' r.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-success btn-sm">Devolver</button>
+                                    </form>
+                                    <form method="post" action="{% url 'cancelar_reserva' r.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger btn-sm">Cancelar</button>
+                                    </form>
+                                </div>
+                                {% else %}
+                                <span style="color: var(--muted); font-size: 0.8rem;">Encerrada</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--muted); padding: 2rem;">
+                                Nenhuma reserva encontrada. Escolha um jogo ao lado para registrar o primeiro aluguel!
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🎲 Acervo Disponível na Luderia</h2>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Jogo de Tabuleiro</th>
+                            <th>Categoria</th>
+                            <th>Jogadores</th>
+                            <th>Aluguel/h</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for jogo in jogos %}
+                        <tr>
+                            <td><code>{{ jogo.codigo_exemplar }}</code></td>
+                            <td><strong>{{ jogo.nome }}</strong></td>
+                            <td>{{ jogo.get_categoria_display }}</td>
+                            <td>{{ jogo.min_jogadores }} a {{ jogo.max_jogadores }}</td>
+                            <td>R$ {{ jogo.valor_hora }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--muted);">Nenhum jogo cadastrado.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
